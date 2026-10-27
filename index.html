@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冒險者猜拳大對決</title>
+<style>
+:root{--bg:#101426;--panel:#1b2340;--gold:#ffd166;--text:#f4f6ff;--muted:#b7c0df;--accent:#8b9cff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;background:radial-gradient(circle at top,#28345c,#101426 60%);color:var(--text);display:flex;justify-content:center;padding:28px 16px}
+main{width:min(820px,100%)}
+header{text-align:center;margin:10px 0 24px}
+.eyebrow{color:var(--gold);letter-spacing:.18em;font-size:.8rem;font-weight:800}
+h1{font-size:clamp(2rem,6vw,3.4rem);margin:8px 0}
+header p{color:var(--muted);margin:0}
+.card{background:rgba(27,35,64,.94);border:1px solid #3a466f;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 18px 50px #0003}
+label{display:block;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #56638e;background:#11182d;color:var(--text);font:inherit}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.primary{background:var(--gold);color:#241d0a;width:100%;margin-top:16px}
+.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.score div{background:#11182d;border-radius:16px;padding:16px;text-align:center}
+.score strong{display:block;font-size:2rem;color:var(--gold)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.choice{background:#2a355c;color:var(--text);border:1px solid #53618d;font-size:1.1rem;padding:18px 8px}
+.choice span{display:block;font-size:2rem;margin-bottom:6px}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.log{min-height:92px;background:#11182d;border-radius:14px;padding:14px;color:var(--muted);line-height:1.7}
+.notice{color:var(--gold);font-weight:700}
+.hidden{display:none}
+@media(max-width:480px){.card{padding:16px}.choices{gap:6px}.choice{font-size:.95rem;padding:14px 4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">ADVENTURER • CHALLENGE 01</div>
+  <h1>✊✋✌️ 猜拳終極大對決</h1>
+  <p>先取得 3 勝，就能成為剪刀石頭布大師！</p>
+</header>
+
+<section class="card" id="login">
+  <h2>🧙 冒險者登入</h2>
+  <label for="playerName">你的冒險者名字</label>
+  <input id="playerName" maxlength="24" placeholder="例如：勇者小明">
+  <label for="equipment">選擇你的裝備</label>
+  <select id="equipment">
+    <option value="黃金鍵盤">⌨️ 黃金鍵盤</option>
+    <option value="魔法魔杖">🪄 魔法魔杖</option>
+    <option value="雷霆之劍">⚔️ 雷霆之劍</option>
+  </select>
+  <button class="primary" id="start">開始冒險</button>
+</section>
+
+<section class="card hidden" id="game">
+  <div class="status"><span id="welcome">歡迎冒險者！</span><span id="round">第 1 回合</span></div>
+  <div class="score">
+    <div>🧑 你<strong id="playerScore">0</strong>勝</div>
+    <div>🤖 電腦<strong id="computerScore">0</strong>勝</div>
+  </div>
+  <h2>選擇你要出的拳</h2>
+  <div class="choices">
+    <button class="choice" data-choice="剪刀"><span>✌️</span>剪刀</button>
+    <button class="choice" data-choice="石頭"><span>✊</span>石頭</button>
+    <button class="choice" data-choice="布"><span>✋</span>布</button>
+  </div>
+  <div class="log" id="log" aria-live="polite">準備好了嗎？選擇剪刀、石頭或布開始對決！</div>
+  <button class="primary hidden" id="restart">再玩一次</button>
+</section>
+<p style="text-align:center;color:#8f9abc;font-size:.85rem">冒險者猜拳遊戲 · 單一 HTML 網頁</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let playerWins = 0, computerWins = 0, roundNum = 1, playerName = '', equipment = '';
+const options = ['剪刀','石頭','布'];
+const emojis = {'剪刀':'✌️','石頭':'✊','布':'✋'};
+const choiceButtons = [...document.querySelectorAll('[data-choice]')];
+
+$('start').addEventListener('click', () => {
+  playerName = $('playerName').value.trim();
+  equipment = $('equipment').value;
+  if (!playerName) {
+    $('playerName').focus();
+    $('playerName').setCustomValidity('請輸入你的冒險者名字！');
+    $('playerName').reportValidity();
+    $('playerName').setCustomValidity('');
+    return;
+  }
+  playerWins = 0; computerWins = 0; roundNum = 1;
+  $('login').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  $('welcome').textContent = `歡迎勇敢的冒險者【${playerName}】！你已裝備【${equipment}】。`;
+  updateScore();
+  $('log').textContent = '系統廣播：挑戰開始！先取得 3 勝就能贏得最終勝利。';
+  $('restart').classList.add('hidden');
+  choiceButtons.forEach(b => b.disabled = false);
+});
+function updateScore() {
+  $('playerScore').textContent = playerWins;
+  $('computerScore').textContent = computerWins;
+  $('round').textContent = `第 ${roundNum} 回合`;
+}
+choiceButtons.forEach(button => button.addEventListener('click', () => {
+  if (playerWins >= 3 || computerWins >= 3) return;
+  const playerChoice = button.dataset.choice;
+  const computerChoice = options[Math.floor(Math.random() * options.length)];
+  let result = `你出了${emojis[playerChoice]}${playerChoice}，電腦出了${emojis[computerChoice]}${computerChoice}。`;
+  if (playerChoice === computerChoice) {
+    result += ' 平手！沒有人得分。';
+  } else if (
+    (playerChoice === '剪刀' && computerChoice === '布') ||
+    (playerChoice === '石頭' && computerChoice === '剪刀') ||
+    (playerChoice === '布' && computerChoice === '石頭')
+  ) {
+    playerWins++;
+    result += ' 🎉 這回合你贏了！';
+  } else {
+    computerWins++;
+    result += ' 💥 這回合電腦贏了！';
+  }
+  roundNum++;
+  updateScore();
+  $('log').textContent = result;
+  if (playerWins === 3 || computerWins === 3) {
+    choiceButtons.forEach(b => b.disabled = true);
+    $('restart').classList.remove('hidden');
+    $('log').textContent += playerWins === 3
+      ? ` 🏆 恭喜【${playerName}】以 ${playerWins}:${computerWins} 擊敗電腦，成為猜拳大師！`
+      : ` 💻 電腦以 ${computerWins}:${playerWins} 獲勝，下次再來挑戰吧！`;
+  }
+}));
+$('restart').addEventListener('click', () => {
+  playerWins = 0; computerWins = 0; roundNum = 1;
+  updateScore();
+  $('log').textContent = '新的一場對決開始！請出拳。';
+  $('restart').classList.add('hidden');
+  choiceButtons.forEach(b => b.disabled = false);
+});
+</script>
+</body>
+</html>
