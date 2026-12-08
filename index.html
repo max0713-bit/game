@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d1c">
+  <title>閔硯的遊戲基地</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d1c;
+      --panel: rgba(20, 28, 54, .82);
+      --panel-border: rgba(130, 156, 255, .22);
+      --text: #f4f6ff;
+      --muted: #aab4d2;
+      --accent: #8b7cff;
+      --accent-2: #35d9ff;
+      --shadow: 0 22px 60px rgba(0, 0, 0, .38);
+    }
+    body.light {
+      color-scheme: light;
+      --bg: #edf1ff;
+      --panel: rgba(255, 255, 255, .88);
+      --panel-border: rgba(82, 100, 170, .2);
+      --text: #171d38;
+      --muted: #5d6685;
+      --accent: #6554df;
+      --accent-2: #008eae;
+      --shadow: 0 22px 55px rgba(58, 70, 130, .14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(93, 75, 255, .24), transparent 34%),
+        radial-gradient(ellipse at 90% 85%, rgba(0, 203, 255, .16), transparent 35%),
+        var(--bg);
+      transition: background .3s, color .3s;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      background-image: linear-gradient(rgba(150,170,255,.12) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(150,170,255,.12) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+    .shell { width: min(1080px, calc(100% - 40px)); margin: auto; position: relative; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .08em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+      color: white; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 24px rgba(119, 112, 255, .42);
+    }
+    .theme-btn {
+      border: 1px solid var(--panel-border); background: var(--panel); color: var(--text);
+      border-radius: 999px; padding: 10px 15px; cursor: pointer; font: inherit;
+      transition: transform .2s, border-color .2s;
+    }
+    .theme-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .hero { text-align: center; padding: 72px 0 54px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px;
+      border: 1px solid var(--panel-border); border-radius: 999px; color: var(--accent-2);
+      background: var(--panel); font-size: .82rem; letter-spacing: .16em; font-weight: 700;
+    }
+    h1 {
+      margin: 22px 0 14px; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 1.12;
+      letter-spacing: .04em; font-weight: 900;
+      background: linear-gradient(100deg, var(--text) 15%, var(--accent) 58%, var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 8px 25px rgba(104, 111, 255, .16));
+    }
+    .hero p { margin: 0 auto; max-width: 590px; color: var(--muted); line-height: 1.9; font-size: 1.05rem; }
+    .section-heading { display: flex; align-items: center; gap: 14px; margin: 10px 0 22px; }
+    .section-heading h2 { margin: 0; font-size: 1.15rem; letter-spacing: .12em; }
+    .section-heading::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--panel-border), transparent); }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; padding-bottom: 76px; }
+    .game-card {
+      position: relative; overflow: hidden; padding: 28px; min-height: 330px;
+      display: flex; flex-direction: column; border: 1px solid var(--panel-border);
+      border-radius: 24px; background: var(--panel); box-shadow: var(--shadow);
+      backdrop-filter: blur(16px); transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .game-card:hover { transform: translateY(-7px); border-color: rgba(139,124,255,.7); box-shadow: 0 28px 70px rgba(63, 75, 180, .2); }
+    .game-card::before {
+      content: ""; position: absolute; width: 210px; height: 210px; border-radius: 50%;
+      right: -70px; top: -85px; filter: blur(2px); opacity: .18;
+    }
+    .rps::before { background: #a36bff; }
+    .dice::before { background: #20d9ff; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; position: relative; }
+    .game-icon {
+      width: 72px; height: 72px; display: grid; place-items: center; font-size: 2.4rem;
+      border-radius: 20px; background: rgba(139,124,255,.14); border: 1px solid var(--panel-border);
+    }
+    .dice .game-icon { background: rgba(53,217,255,.12); }
+    .tag { font-size: .72rem; color: var(--accent-2); letter-spacing: .13em; font-weight: 800; }
+    .game-card h3 { margin: 25px 0 10px; font-size: 1.55rem; position: relative; }
+    .game-card p { color: var(--muted); line-height: 1.8; margin: 0 0 25px; position: relative; }
+    .play-btn {
+      margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px;
+      text-decoration: none; color: white; font-weight: 800; letter-spacing: .06em;
+      padding: 14px 18px; border-radius: 13px;
+      background: linear-gradient(100deg, #755cf3, #9b68f5);
+      box-shadow: 0 9px 24px rgba(117,92,243,.28); transition: filter .2s, transform .2s;
+      position: relative;
+    }
+    .dice .play-btn { background: linear-gradient(100deg, #008eae, #22b9d5); box-shadow: 0 9px 24px rgba(0,174,205,.2); }
+    .play-btn:hover { filter: brightness(1.12); transform: translateY(-2px); }
+    footer { text-align: center; padding: 0 0 28px; color: var(--muted); font-size: .82rem; }
+    @media (max-width: 700px) {
+      .hero { padding: 52px 0 40px; }
+      .cards { grid-template-columns: 1fr; }
+      .game-card { min-height: 300px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark">✦</span><span>MY GAME ZONE</span></div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切換深色或淺色模式">☀️ 切換主題</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">🎮 PLAYER 01 · WELCOME</div>
+        <h1>閔硯的遊戲基地</h1>
+        <p>歡迎來到專屬遊戲大廳！選擇你想挑戰的遊戲，準備好展現實力了嗎？</p>
+      </section>
+
+      <section aria-labelledby="gamesTitle">
+        <div class="section-heading"><h2 id="gamesTitle">選擇你的挑戰</h2></div>
+        <div class="cards">
+          <article class="game-card rps">
+            <div class="card-top">
+              <div class="game-icon" aria-hidden="true">✊</div>
+              <span class="tag">GAME 01 / CLASSIC</span>
+            </div>
+            <h3>猜拳終極大對決</h3>
+            <p>出拳決勝負！運用你的直覺與策略，和對手來場刺激的猜拳對決，看看誰才是真正的猜拳王者。</p>
+            <a class="play-btn" href="rps.html">開始遊玩 <span aria-hidden="true">➜</span></a>
+          </article>
+
+          <article class="game-card dice">
+            <div class="card-top">
+              <div class="game-icon" aria-hidden="true">🎲</div>
+              <span class="tag">GAME 02 / LUCKY</span>
+            </div>
+            <h3>擲雙骰子大對決</h3>
+            <p>命運就在骰子落下的瞬間！擲出兩顆骰子，比比點數與運氣，迎接不可預測的精彩結果。</p>
+            <a class="play-btn" href="dice.html">開始遊玩 <span aria-hidden="true">➜</span></a>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer>© 2026 閔硯的遊戲基地 · HAVE FUN &amp; GOOD LUCK!</footer>
+  </div>
+
+  <script>
+    const toggle = document.getElementById("themeToggle");
+    const savedTheme = localStorage.getItem("game-home-theme");
+    if (savedTheme === "light") document.body.classList.add("light");
+
+    function updateButton() {
+      toggle.textContent = document.body.classList.contains("light")
+        ? "🌙 切換深色模式"
+        : "☀️ 切換淺色模式";
+    }
+    updateButton();
+
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      localStorage.setItem("game-home-theme",
+        document.body.classList.contains("light") ? "light" : "dark");
+      updateButton();
+    });
+  </script>
+</body>
+</html>
